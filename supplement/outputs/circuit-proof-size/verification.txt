@@ -1,0 +1,326 @@
+Lean (version 4.12.0, x86_64-w64-windows-gnu, commit dc2533473114, Release)
+Compiled Pub49Cube
+Compiled Pub49Chance
+Compiled Pub49Identity
+Compiled Pub49Moments
+Compiled Pub49Budget
+Compiled Pub49Penalty
+Compiled Pub49Positive
+Compiled Pub49SOS
+Compiled Pub49Exposure
+Compiled Pub49Freeze
+Compiled Pub49Address
+Compiled Pub49Restriction
+Compiled Pub49Parity
+Compiled Pub49Gates
+Compiled Pub49Lookup
+Compiled Pub49Reduction
+Compiled Pub49Guard
+Compiled Pub49Generator
+Compiled Pub49Table
+Compiled Pub49Sources
+Compiled Pub49Lower
+Compiled Pub49Theorem
+Compiled Pub49Binary
+Compiled Pub49Prog
+Compiled Pub49Syntax
+Compiled Pub49Common
+Compiled Pub49Decode
+Compiled Pub49Product
+Compiled Pub49Elementary
+Compiled Pub49Reuse
+Compiled Pub49Sample
+Compiled Pub49Uniform
+Compiled Pub49Sampler
+Compiled Pub49Cost
+Compiled Pub49Sharp
+Compiled Pub49Exponential
+Compiled Pub49Near
+Compiled Pub49Paper
+Compiled Pub49Scale
+Compiled Pub49Polynomial
+def Pub49.Fast.Exponential : ℕ → ℕ → ℝ → Prop :=
+fun n g E =>
+  ∀ (J : Finset (Pub49.Input n)) (f : Pub49.Input n → Bool) {P Q : Type} [inst : Fintype P] [inst_1 : Fintype Q]
+    (ps : P → Pub49.Fn (Pub49.Var (Fin n) (Pub49.Row J) g)),
+    (∀ (i : P), Pub49.Equation (Pub49.readRow J) (fun x => f ↑x) g (ps i)) →
+      ∀ (p : Pub49.Refutation ps Q), Real.exp E ≤ ↑p.size
+def Pub49.Fast.rate : ℝ :=
+Real.log 2 / 131072
+def Pub49.Fast.base : ℕ → ℕ → ℕ :=
+fun n r => n * Pub49.Fast.ell (2 * r)
+def Pub49.Fast.ell : ℕ → ℕ :=
+fun x => 1 + Nat.log 2 x
+def Pub49.Fast.paperCost : ℕ → ℕ → ℝ :=
+fun n r =>
+  let B := ↑n * Pub49.Fast.lg (2 * ↑r);
+  ↑r * B * Pub49.Fast.lg (2 * B) * Pub49.Fast.lg (Pub49.Fast.lg (4 * B))
+def Pub49.Fast.lg : ℝ → ℝ :=
+fun x => Real.log x / Real.log 2
+def Pub49.Fast.factor : ℕ → ℕ :=
+fun k => 200000 * (k + 1)
+def Pub49.Fast.FastProduct : ℕ → Prop :=
+fun k => Pub49.Fast.Convolution fun t => k * Pub49.Fast.wordCost t
+def Pub49.Fast.Convolution : (ℕ → ℕ) → Prop :=
+fun charge =>
+  ∀ (t : ℕ), 0 < t → ∃ D, D.len ≤ charge t ∧ ∀ (i : Fin (2 * t)), D.Has fun x a => Pub49.Fast.digit (↑a.1 * ↑a.2) ↑i
+def Pub49.Fast.wordCost : ℕ → ℕ :=
+fun t => t * (1 + Nat.log 2 (2 * t)) * (1 + Nat.log 2 (1 + Nat.log 2 (4 * t)))
+def Pub49.Fast.ports : {t : ℕ} → Pub49.Fast.Args t → Fin t ⊕ Fin t → Bool :=
+fun {t} a x =>
+  match x with
+  | Sum.inl i => Pub49.Fast.digit ↑a.1 ↑i
+  | Sum.inr i => Pub49.Fast.digit ↑a.2 ↑i
+structure Pub49.Fast.Prog : {N X : Type} → (X → N → Bool) → Type → Type
+number of parameters: 4
+constructor:
+Pub49.Fast.Prog.mk : {N X : Type} →
+  {input : X → N → Bool} →
+    {S : Type} →
+      (len : ℕ) →
+        (d : ℕ → S → X → Bool) →
+          (∀ i < len,
+              ∃ o u v,
+                Pub49.Raw input d i u ∧ Pub49.Raw input d i v ∧ ∀ (s : S) (x : X), d i s x = o.eval (u s x) (v s x)) →
+            Pub49.Fast.Prog input S
+fields:
+len : ℕ
+d : ℕ → S → X → Bool
+step : ∀ i < self.len,
+  ∃ o u v,
+    Pub49.Raw input self.d i u ∧ Pub49.Raw input self.d i v ∧ ∀ (s : S) (x : X), self.d i s x = o.eval (u s x) (v s x)
+inductive Pub49.Raw : {N X S : Type} → (X → N → Bool) → (ℕ → S → X → Bool) → ℕ → (S → X → Bool) → Prop
+number of parameters: 6
+constructors:
+Pub49.Raw.bit : ∀ {N X S : Type} {input : X → N → Bool} {D : ℕ → S → X → Bool} {i : ℕ} (f : S → Bool),
+  Pub49.Raw input D i fun s x => f s
+Pub49.Raw.var : ∀ {N X S : Type} {input : X → N → Bool} {D : ℕ → S → X → Bool} {i : ℕ} (j : N),
+  Pub49.Raw input D i fun x x => input x j
+Pub49.Raw.back : ∀ {N X S : Type} {input : X → N → Bool} {D : ℕ → S → X → Bool} {i : ℕ},
+  ∀ j < i, Pub49.Raw input D i (D j)
+def Pub49.HashCircuits : ℕ → Prop :=
+fun c =>
+  ∀ (n r : ℕ),
+    1 ≤ n →
+      65536 ≤ r →
+        ∀ (J : Finset (Pub49.Input n)),
+          ∃ m seedBits,
+            64 * r ≤ m ∧
+              m ≤ 128 * r ∧
+                ∃ a z G, G.cost ≤ c * Pub49.cost n r ∧ (0 < m → Pub49.UniformRows r a) ∧ Pub49.IndependentTo r z
+def Pub49.Hard : {N X : Type} → [inst : DecidableEq N] → (X → N → Bool) → (X → Bool) → ℕ → ℕ → Prop :=
+fun {N X} [DecidableEq N] input f g r =>
+  ∀ {P Q : Type} [inst_1 : Fintype P] [inst_2 : Fintype Q] (ps : P → Pub49.Fn (Pub49.Var N X g)),
+    (∀ (i : P), Pub49.Equation input f g (ps i)) → ∀ (p : Pub49.Refutation ps Q), 2 ^ (r / 1024) < p.size ^ 32
+structure Pub49.Refutation : {V P : Type} →
+  [inst : Fintype P] → (P → Pub49.Fn V) → (Q : Type) → [inst : Fintype Q] → Type
+number of parameters: 6
+constructor:
+Pub49.Refutation.mk : {V P : Type} →
+  [inst : Fintype P] →
+    {eqs : P → Pub49.Fn V} →
+      {Q : Type} →
+        [inst_1 : Fintype Q] →
+          (mul : P → Pub49.Poly V) →
+            (root : Q → Pub49.Poly V) →
+              (∀ (z : Pub49.Cube V),
+                  -1 = ∑ i : P, (mul i).eval z * eqs i z + ∑ j : Q, (root j).eval z * (root j).eval z) →
+                Pub49.Refutation eqs Q
+fields:
+mul : P → Pub49.Poly V
+root : Q → Pub49.Poly V
+identity : ∀ (z : Pub49.Cube V),
+  -1 = ∑ i : P, (self.mul i).eval z * eqs i z + ∑ j : Q, (self.root j).eval z * (self.root j).eval z
+def Pub49.Refutation.size : {V P Q : Type} →
+  [inst : Fintype P] → [inst_1 : Fintype Q] → {eqs : P → Pub49.Fn V} → Pub49.Refutation eqs Q → ℕ :=
+fun {V P Q} [Fintype P] [Fintype Q] {eqs} p => ∑ i : P, (p.mul i).terms.card + ∑ j : Q, (p.root j).terms.card
+inductive Pub49.Equation : {N X : Type} →
+  [inst : DecidableEq N] → (X → N → Bool) → (X → Bool) → (g : ℕ) → Pub49.Fn (Pub49.Var N X g) → Prop
+number of parameters: 6
+constructors:
+Pub49.Equation.wiring : ∀ {N X : Type} [inst : DecidableEq N] {input : X → N → Bool} {f : X → Bool} {g : ℕ}
+  (p : Pub49.Fn (Pub49.Var N X g)),
+  (∀ (L : Pub49.Layout N g) (c : Fin g → Bool → Bool) (out : Fin g → X → Bool), p (Pub49.fill L input c out) = 0) →
+    Pub49.Equation input f g p
+Pub49.Equation.operation : ∀ {N X : Type} [inst : DecidableEq N] {input : X → N → Bool} {f : X → Bool} {g : ℕ}
+  (i : Fin g) (o : Pub49.Op) (x : X),
+  Pub49.Equation input f g fun z =>
+    Pub49.bit (z (Pub49.Var.op i o)) *
+      (Pub49.bit (z (Pub49.Var.output i x)) -
+        o.poly (Pub49.bit (z (Pub49.Var.port i false x))) (Pub49.bit (z (Pub49.Var.port i true x))))
+Pub49.Equation.result : ∀ {N X : Type} [inst : DecidableEq N] {input : X → N → Bool} {f : X → Bool} {g : ℕ} (i : Fin g),
+  ↑i + 1 = g → ∀ (x : X), Pub49.Equation input f g fun z => Pub49.bit (z (Pub49.Var.output i x)) - Pub49.bit (f x)
+def Pub49.Witness : {V : Type} → Finset (Pub49.Mon V) → ℕ → (Pub49.Fn V → Prop) → Pub49.Functional V → Prop :=
+fun {V} M L eqs F =>
+  (∀ (v : Pub49.Fn V), Pub49.Space M L v → 0 ≤ F.F (v * v)) ∧
+    ∀ (p : Pub49.Fn V), eqs p → ∀ (v : Pub49.Fn V), Pub49.Space M L v → F.F (v * p) = 0
+def Pub49.Check.candidate : {V : Type} → List (Pub49.Check.Rule V) → Pub49.Cube V → ℚ :=
+fun {V} ps x =>
+  ∑ j ∈ Finset.range (3 * ps.length + 1),
+    (Pub49.Check.lag (3 * ps.length)).coeff j * Pub49.Check.run x (Pub49.Check.factors ps j)
+Compiler-only unsafe placeholders outside proofs 108
+Theorem declarations including generated ones 625
+Transitive axioms ["propext","Classical.choice","Quot.sound"]
+Pub49.Fast.near_exponential (ε : ℝ) (he : 0 < ε) (he' : ε < 1) :
+  ∃ a,
+    0 < a ∧
+      ∀ᶠ (s : ℕ) in Filter.atTop,
+        ∀ (n : ℕ), 1 ≤ n → n ^ a ≤ s → Pub49.Fast.Exponential n s (Pub49.Fast.rate * ↑s ^ (1 - ε))
+'Pub49.Fast.near_exponential' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pub49.Fast.unconditional (n r g : ℕ) (hn : 1 ≤ n) (hr : 65536 ≤ r) (size : 16000000 * r * Pub49.Fast.base n r ^ 2 ≤ g)
+  (J : Finset (Pub49.Input n)) (f : Pub49.Input n → Bool) : Pub49.Hard (Pub49.readRow J) (fun x => f ↑x) g r
+'Pub49.Fast.unconditional' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pub49.Fast.elementary : Pub49.Fast.Convolution fun t => 20 * t ^ 2
+'Pub49.Fast.elementary' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pub49.Fast.paper_bound {k : ℕ} (fast : Pub49.Fast.FastProduct k) (n r s : ℕ) (hn : 1 ≤ n) (hr : 65536 ≤ r)
+  (size : ↑(Pub49.Fast.factor k + 17000) * 18 * Pub49.Fast.paperCost n r ≤ ↑s) (J : Finset (Pub49.Input n))
+  (f : Pub49.Input n → Bool) {P Q : Type} [Fintype P] [Fintype Q]
+  (ps : P → Pub49.Fn (Pub49.Var (Fin n) (Pub49.Row J) s))
+  (eq : ∀ (i : P), Pub49.Equation (Pub49.readRow J) (fun x => f ↑x) s (ps i)) (p : Pub49.Refutation ps Q) :
+  2 ^ (↑(r / 1024) / 32) ≤ ↑p.size
+'Pub49.Fast.paper_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pub49.Fast.fixed_power {m : ℕ} (fast : Pub49.Fast.FastProduct m) (k : ℝ) (hk : 1 < k) :
+  ∃ c,
+    0 < c ∧
+      ∀ᶠ (n : ℕ) in Filter.atTop,
+        Pub49.Fast.Exponential n ⌈↑n ^ k⌉₊
+          (c * ↑n ^ (k - 1) / (Pub49.Fast.lg ↑n ^ 2 * Pub49.Fast.lg (Pub49.Fast.lg ↑n)))
+'Pub49.Fast.fixed_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pub49.Fast.sharp {k : ℕ} (fast : Pub49.Fast.FastProduct k) (n r g : ℕ) (hn : 1 ≤ n) (hr : 65536 ≤ r)
+  (size : (Pub49.Fast.factor k + 17000) * Pub49.cost n r ≤ g) (J : Finset (Pub49.Input n)) (f : Pub49.Input n → Bool) :
+  Pub49.Hard (Pub49.readRow J) (fun x => f ↑x) g r
+'Pub49.Fast.sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pub49.Fast.compare_cost {n r : ℕ} (hn : 1 ≤ n) (hr : 1 ≤ r) : ↑(Pub49.cost n r) ≤ 18 * Pub49.Fast.paperCost n r
+'Pub49.Fast.compare_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pub49.Fast.hash_circuits {k : ℕ} (fast : Pub49.Fast.FastProduct k) : Pub49.HashCircuits (Pub49.Fast.factor k)
+'Pub49.Fast.hash_circuits' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pub49.Fast.sampler {w r n d : ℕ} {charge : ℕ → ℕ} (fast : Pub49.Fast.Convolution charge) (hr : 0 < r) (hn : 0 < n)
+  (fit : n ≤ Pub49.Fast.width d w) (J : Finset (Pub49.Input n)) :
+  ∃ a z G, G.cost ≤ Pub49.Fast.samplerCost charge r d w ∧ (0 < 2 ^ w → Pub49.UniformRows r a) ∧ Pub49.IndependentTo r z
+'Pub49.Fast.sampler' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pub49.Fast.uniform_sample {X F : Type} [Field F] [Fintype F] [DecidableEq X] [Fintype X] {r : ℕ} (u : X → F)
+  (inj : Function.Injective u) (hr : 0 < r) (J : Finset X) (hj : J.card ≤ r) (g : (X → F) → ℝ)
+  (loc : ∀ (p q : X → F), (∀ x ∈ J, p x = q x) → g p = g q) :
+  (Pub49.mean fun a => g fun x => Pub49.Fast.sample a (u x)) = Pub49.mean g
+'Pub49.Fast.uniform_sample' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pub49.Fast.block_laws {S : Type} [Fintype S] {X F : Type} [Field F] [Fintype F] [DecidableEq X] [Fintype X] {r : ℕ}
+  {K B : Type} [Fintype K] [DecidableEq K] [Fintype B] [Nonempty B] (u : X → F) (inj : Function.Injective u)
+  (hr : 0 < r) (e : F ≃ (K → B) × Pub49.Noise K) (seed : S ≃ (Fin r → F)) :
+  (Pub49.UniformRows r fun s q => (e (Pub49.Fast.sample (seed s) (u q.1))).1 q.2) ∧
+    Pub49.IndependentTo r fun s x => (e (Pub49.Fast.sample (seed s) (u x))).2
+'Pub49.Fast.block_laws' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pub49.Fast.decode {N X S : Type} {input : X → N → Bool} {A : Pub49.Fast.Prog input S} {w : ℕ}
+  (f : S → X → Pub49.Input w) (h : ∀ (i : Fin w), A.Has fun s x => f s x i) :
+  ∃ Z, Pub49.Fast.Grows A Z (3 * (2 ^ w - 1)) ∧ ∀ (v : Pub49.Input w), Z.Has fun s x => decide (f s x = v)
+'Pub49.Fast.decode' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pub49.Fast.sampled {N X S : Type} {input : X → N → Bool} {F : Type} [Field F] {r b : ℕ} {charge : ℕ → ℕ}
+  (W : Pub49.Fast.Binary b F) (fast : Pub49.Fast.Convolution charge) (A : Pub49.Fast.Prog input S) (u : X → F)
+  (ready : Pub49.Fast.FieldWord W A fun x x => u x) (c : S → Fin r → F) :
+  ∃ Z,
+    Pub49.Fast.Grows A Z (r * Pub49.Fast.stageCost charge b) ∧
+      Pub49.Fast.FieldWord W Z fun s x => Pub49.Fast.sample (c s) (u x)
+'Pub49.Fast.sampled' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pub49.Fast.field_step {N X S : Type} {input : X → N → Bool} {b : ℕ} {charge : ℕ → ℕ} {A : Pub49.Fast.Prog input S}
+  {F : Type} [Field F] (W : Pub49.Fast.Binary b F) (fast : Pub49.Fast.Convolution charge) {f v : S → X → F}
+  (af : Pub49.Fast.FieldWord W A f) (av : Pub49.Fast.FieldWord W A v) (a : S → F) :
+  ∃ Z, Pub49.Fast.Grows A Z (Pub49.Fast.stageCost charge b) ∧ Pub49.Fast.FieldWord W Z fun s x => a s + f s x * v s x
+'Pub49.Fast.field_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pub49.Fast.quotient_digit {b : ℕ} {m p : Pub49.Fast.Pol} (mon : Polynomial.Monic m) (deg : Polynomial.natDegree m = b)
+  (hp : Polynomial.natDegree p < 2 * b) (i : ℕ) :
+  Pub49.Fast.digit (p /ₘ m) i = Pub49.Fast.digit (p * Pub49.Fast.recip m b) (i + 2 * b)
+'Pub49.Fast.quotient_digit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pub49.Fast.binary_exists (b : ℕ) (pos : 0 < b) : Nonempty (Pub49.Fast.Binary b (GaloisField 2 b))
+'Pub49.Fast.binary_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pub49.Fast.embed {N X S : Type} {input : X → N → Bool} {Y M : Type} {src : Y → M → Bool} (D : Pub49.Fast.Prog src Unit)
+  (A : Pub49.Fast.Prog input S) (arg : S → X → Y) (h : ∀ (j : M), A.Has fun s x => src (arg s x) j) (i : ℕ)
+  (hi : i ≤ D.len) :
+  ∃ Z, Pub49.Fast.Grows A Z i ∧ ∀ {w : Unit → Y → Bool}, Pub49.Raw src D.d i w → Z.Has fun s x => w () (arg s x)
+'Pub49.Fast.embed' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pub49.theorem_one {c : ℕ} (external : Pub49.HashCircuits c) (n r g : ℕ) (hn : 1 ≤ n) (hr : 65536 ≤ r)
+  (size : (c + 17000) * Pub49.cost n r ≤ g) (J : Finset (Pub49.Input n)) (f : Pub49.Input n → Bool) :
+  Pub49.Hard (Pub49.readRow J) (fun x => f ↑x) g r
+'Pub49.theorem_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pub49.all_tables {N X K B S : Type} [Fintype K] [DecidableEq K] [Nonempty B] [Fintype B] [DecidableEq B] [Fintype S]
+  [Nonempty S] [DecidableEq X] [Fintype X] [DecidableEq N] [Nonempty N] {n r g : ℕ} (input : X → N → Bool)
+  (a : S → Pub49.Addr X K B) (z : S → X → Pub49.Noise K) (G : Pub49.Generator input a z) (law : Pub49.UniformRows r a)
+  (coins : Pub49.IndependentTo r z) (hx : Fintype.card X ≤ 2 ^ n) (hd : Fintype.card K = 16 * (n + 1))
+  (room : 64 * r ≤ Fintype.card B) (hr : 65536 ≤ r)
+  (budget : G.cost + 2 * (Fintype.card K * (2 * Fintype.card B + 7) + 1) + 1 ≤ g) (f : X → Bool) :
+  Pub49.Hard input f g r
+'Pub49.all_tables' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pub49.written_bound {X N P Q : Type} [DecidableEq X] [DecidableEq N] [Fintype P] [Fintype Q] {g r : ℕ}
+  {input : X → N → Bool} {f : X → Bool} (h : Pub49.Hard input f g r) (ps : P → Pub49.Fn (Pub49.Var N X g))
+  (given : ∀ (i : P), Pub49.Equation input f g (ps i)) (a : P → Pub49.Written (Pub49.Var N X g))
+  (b : Q → Pub49.Written (Pub49.Var N X g))
+  (ident :
+    ∀ (z : Pub49.Cube (Pub49.Var N X g)),
+      -1 =
+        ∑ i : P, Pub49.writtenEval (a i) z * ps i z + ∑ j : Q, Pub49.writtenEval (b j) z * Pub49.writtenEval (b j) z) :
+  2 ^ (r / 1024) < (∑ i : P, List.length (a i) + ∑ j : Q, List.length (b j)) ^ 32
+'Pub49.written_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pub49.every_equation {N X K B S : Type} [Fintype K] [DecidableEq K] [Nonempty B] [Fintype B] [DecidableEq B] [Fintype S]
+  [Nonempty S] [DecidableEq X] {E : Pub49.Env N X K B S} [DecidableEq N] [Nonempty N] {A : Pub49.Tape E}
+  (t : Pub49.Net A) (last : ∀ (i : Fin A.len), ↑i + 1 = A.len → A.out ↑i = Pub49.answer E)
+  {p : Pub49.Fn (Pub49.Var N X A.len)} (hp : Pub49.Equation E.input E.target A.len p) (s : S) :
+  Pub49.ErrorForm (Pub49.addr (E.hash s)) E.target (Pub49.pull (Pub49.install t s) p)
+'Pub49.every_equation' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pub49.every_wire {N X K B S : Type} [Fintype K] [DecidableEq K] [Nonempty B] [Fintype B] [DecidableEq B] [Fintype S]
+  [Nonempty S] [DecidableEq X] {E : Pub49.Env N X K B S} [DecidableEq N] [Nonempty N] {A : Pub49.Tape E}
+  (t : Pub49.Net A) (w : Pub49.Var N X A.len) :
+  Pub49.Exposed (fun s => Pub49.addr (E.hash s)) E.noise fun s y => Pub49.install t s y w
+'Pub49.every_wire' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pub49.simultaneous {X : Type} [DecidableEq X] {K B S T V : Type} [Fintype X] [DecidableEq K] [DecidableEq B] [Fintype K]
+  [Fintype B] [Nonempty B] [Fintype S] [Nonempty S] [Fintype T] [Nonempty T] [DecidableEq V] {n r : ℕ}
+  {a : S → Pub49.Addr X K B} {z : S → X → T} {v : S → Pub49.Cube (K × B) → Pub49.Cube V} (h : Pub49.AddressLaw r a)
+  (hz : Pub49.IndependentTo r z) (hx : Fintype.card X ≤ 2 ^ n) (hd : Fintype.card K = 16 * (n + 1))
+  (room : 64 * r ≤ Fintype.card B) (hr : 65536 ≤ r)
+  (ex : ∀ (w : V), Pub49.Exposed (fun s => Pub49.addr (a s)) z fun s y => v s y w) (M : Finset (Pub49.Mon V))
+  (small : M.card ^ 32 ≤ 2 ^ (r / 1024)) :
+  ∃ s f,
+    Pub49.Expansion (fun x => Pub49.live f (Pub49.addr (a s) x)) r (Fintype.card K) ∧
+      ∀ m ∈ M, Pub49.Reduced (Pub49.sub v (s, f)) (r / 1024 * Fintype.card K + 8 * (r / 1024)) m
+'Pub49.simultaneous' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pub49.globalExpansion {X : Type} [DecidableEq X] {K B S : Type} [Fintype X] [DecidableEq K] [DecidableEq B] [Fintype K]
+  [Fintype B] [Nonempty B] [Fintype S] [Nonempty S] {n r : ℕ} {a : S → Pub49.Addr X K B} (h : Pub49.AddressLaw r a)
+  (hx : Fintype.card X ≤ 2 ^ n) (hd : Fintype.card K = 16 * (n + 1)) (room : 64 * r ≤ Fintype.card B) :
+  (Pub49.prob fun w => ¬Pub49.Expansion (fun x => Pub49.live w.2 (Pub49.addr (a w.1) x)) r (Fintype.card K)) ≤ 1 / 8
+'Pub49.globalExpansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pub49.restriction_bound {I X : Type} [DecidableEq I] [DecidableEq X] {V S T : Type} [Fintype I] [Fintype X] [Fintype S]
+  [Nonempty S] [Fintype T] [Nonempty T] [DecidableEq V] {R : S → X → Finset I} {z : S → X → T}
+  {valn : S → Pub49.Cube I → Pub49.Cube V} {L r d : ℕ} (exp : ∀ (v : V), Pub49.Exposed R z fun s y => valn s y v)
+  (ind : Pub49.IndependentTo r z) (lh : L ≤ r) (width : ∀ (s : S) (x : X), (R s x).card ≤ d) (m : Pub49.Mon V) :
+  (Pub49.prob fun w => ¬Pub49.Reduced (Pub49.sub valn w) (L * d + 8 * L) m) ≤ (7 / 8) ^ L + (127 / 128) ^ (8 * L)
+'Pub49.restriction_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pub49.Expansion.psd {I X : Type} [DecidableEq I] [DecidableEq X] [Fintype I] {D r d : ℕ} {R : X → Finset I}
+  (sig : X → Bool) (h : Pub49.Expansion R r d) (budget : 16 * D ≤ r * d) {f : Pub49.Fn I} (hf : Pub49.Low D f) :
+  0 ≤ Pub49.phi (Pub49.weight R sig r) (f * f)
+'Pub49.Expansion.psd' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pub49.common_functional {N X K B S : Type} [Fintype K] [DecidableEq K] [Nonempty B] [Fintype B] [DecidableEq B]
+  [Fintype S] [Nonempty S] [DecidableEq X] [Fintype X] [DecidableEq N] [Nonempty N] {r n g : ℕ} (input : X → N → Bool)
+  (a : S → Pub49.Addr X K B) (z : S → X → Pub49.Noise K) (G : Pub49.Generator input a z) (law : Pub49.UniformRows r a)
+  (coins : Pub49.IndependentTo r z) (hx : Fintype.card X ≤ 2 ^ n) (hd : Fintype.card K = 16 * (n + 1))
+  (room : 64 * r ≤ Fintype.card B) (hr : 65536 ≤ r) (budget : G.cost + Pub49.extra K B + 1 ≤ g) (f : X → Bool)
+  (M : Finset (Pub49.Mon (Pub49.Var N X g))) (size : M.card ^ 32 ≤ 2 ^ (r / 1024)) :
+  ∃ F, Pub49.Witness M (r / 1024) (Pub49.Equation input f g) F
+'Pub49.common_functional' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pub49.no_reuse {V : Type} {L : ℕ} {M : Finset (Pub49.Mon V)} {eqs : Pub49.Fn V → Prop}
+  (h : ∃ F, Pub49.Witness M L eqs F) : ¬Pub49.Derived M L eqs 1
+'Pub49.no_reuse' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pub49.Check.gram_zero_iff {I T : Type} [Fintype I] [DecidableEq I] [Fintype T] (c : T → ℚ) (f : T → I → Bool → ℚ) :
+  Pub49.Check.gram c f = 0 ↔ ∀ (x : I → Bool), Pub49.Check.residual c f x = 0
+'Pub49.Check.gram_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pub49.Check.four_eval {V : Type} (x : Pub49.Cube V) (a b : Pub49.Check.Lit V) {c : ℚ} (hc : 0 < c) :
+  Pub49.Check.run x (Pub49.Check.four a b c) =
+    if (Pub49.Check.Lit.atBit x a && Pub49.Check.Lit.atBit x b) = true then c else 1
+'Pub49.Check.four_eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pub49.Check.validity_iff_unsat {V : Type} (gs : List (Pub49.Check.Gate V)) (o : V) :
+  (∀ (a : Pub49.Cube V), Pub49.Check.certificate (Pub49.Check.constraints gs o) a = -1) ↔
+    ¬∃ a, Pub49.Check.accepts gs o a
+'Pub49.Check.validity_iff_unsat' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pub49.Check.written_factors {V : Type} (gs : List (Pub49.Check.Gate V)) (o : V) :
+  let ps := Pub49.Check.constraints gs o;
+  ps.length * ∑ j ∈ Finset.range (3 * ps.length + 1), (Pub49.Check.factors ps j).length =
+    (gs.length + 1) * ((3 * (gs.length + 1) + 1) * (13 * (gs.length + 1)))
+'Pub49.Check.written_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+Kernel replay passed for 625 theorems from 40 local modules.
+The elementary finite bound and near-exponential corollary have no circuit premise. The sharp Theorem 1 budget and fixed-power corollary use FastProduct. Theorem 5 covers the algebraic checks and reduction. See the proof map for scope.

@@ -1,0 +1,711 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathpazo}
+\usepackage[scaled=.92]{helvet}
+\usepackage{microtype,booktabs,xcolor}
+\setlength{\textwidth}{6.35in}
+\setlength{\textheight}{8.55in}
+\setlength{\footskip}{20pt}
+\setlength{\oddsidemargin}{.075in}
+\setlength{\topmargin}{-\headheight}
+\addtolength{\topmargin}{-\headsep}
+\addtolength{\topmargin}{.05in}
+\definecolor{ink}{RGB}{32,48,86}
+\definecolor{sea}{RGB}{4,104,97}
+\usepackage[colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=sea,
+ pdfauthor={Jiachen Ren},pdftitle={Sum-of-Squares Proof Size for Arbitrary Truth Tables}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\lead}[1]{\par\medskip\noindent{\bfseries #1}\enspace}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\bits}{\{0,1\}}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\begin{document}
+\thispagestyle{empty}
+\noindent{\sffamily\bfseries\fontsize{23}{27}\selectfont\color{ink}
+Sum-of-Squares Proof Size\\for Arbitrary Truth Tables\par}
+\vspace{9pt}
+\noindent{\color{sea}\rule{.12\textwidth}{1.5pt}}\par
+\smallskip\noindent{\sffamily\bfseries\color{ink}Jiachen Ren}\par
+\smallskip\noindent{\small Southwest Petroleum University, China\quad
+\href{https://orcid.org/0009-0003-6606-5413}{ORCID 0009-0003-6606-5413}}\par
+\medskip
+\noindent{\small\sffamily\color{sea}15 December 2026}\par
+\begin{abstract}
+A truth table and a gate budget specify a system of Boolean
+equations asserting that a circuit of that size fits the table.
+We prove a monomial lower bound for sum-of-squares refutations
+of these equations for every choice of the table. For each
+$0<\epsilon<1$, at sufficiently large polynomial budgets $s$
+the bound is $\exp(\Omega_\epsilon(s^{1-\epsilon}))$.
+A restriction chosen after the proof is fixed makes every
+monomial used in it either zero or a low-degree function on an
+expanding system of parity equations. Two copies of a parity
+computation control the exposed intermediate wires.
+We also examine the cost of changing the representation of a
+certificate. For explicit rational identities on the Boolean
+cube, allowing factors to depend on two bits instead of one
+changes identity verification from polynomial time to a
+coNP-complete problem.
+\end{abstract}
+
+\section{What does it cost to rule out a circuit?}
+
+Counting shows that most truth tables on $n$ bits have no circuit
+of polynomial size. Suppose we are handed a particular table and
+asked to certify such a lower bound. We could introduce variables
+for a competing circuit and for every wire value on every input.
+A proof can then examine two computations on widely separated
+inputs, compare their internal wires, and reuse the same circuit
+description throughout. How much algebra is needed to show that
+all these requirements are incompatible?
+
+Austrin and Risse~\cite[Theorems 1.1 and 1.3]{AR} proved a
+sum-of-squares degree lower bound for every table. Their size
+bound uses an additional hypothesis, the existence of a smaller
+circuit that gives correct answers except on a limited set of
+inputs where it may abstain. They raise the gap between the two
+statements in their concluding discussion. The distinction
+matters here. One monomial can mention a wire on each of
+exponentially many inputs. High degree alone gives little
+information about how many such products must be written.
+
+For sufficiently large polynomial budgets, their Theorem~1.3
+gives an exponent of order $s^{2-\epsilon}/t$ for an errorless
+circuit of size at most $s/2$ with at most $t$ abstentions,
+where $t\ge s$. At $t=s$ this
+gives the scale $s^{1-\epsilon}$. We obtain that scale for
+every truth table, without needing an abstaining circuit.
+
+Two related results concern different proof measures.
+Garl\'ik, Gryaznov, Ren and Tzameret~\cite[Theorem~8.9]{GGRT}
+prove a size lower bound for every Boolean function in polynomial
+calculus with resolution over $\mathbb F_2$, using their circuit
+encoding. Kunisky and Yu~\cite[Theorem~2.1]{KY} determine the
+sum-of-squares degree of the weak rank principle. Our question
+concerns the number of monomials in real sum-of-squares
+refutations of the circuit equations.
+
+A second motivation comes from lower bounds that credit work
+one operation at a time~\cite{Replay}. A local proof can lose
+credit because it has forgotten whether a gate was already
+available. That explanation ceases to apply when a proof can
+inspect an entire circuit and all its evaluations at once.
+We therefore ask a different question about simultaneous
+consistency. Can a small collection of products, chosen with
+full knowledge of the target, already witness a contradiction?
+We impose no order on the proof's inspection of the variables.
+
+\lead{The bound.}
+Write $\mathrm{Circuit}_s(f)$ for the equations of
+Section~\ref{sec:encoding}. The size of a refutation is the
+total number of monomials in the multipliers and the polynomials
+being squared, before expansion. All logarithms are binary.
+For integers $n,r\ge1$ put
+\[
+ B=n\log(2r),\qquad
+ C(n,r)=rB\log(2B)\log\log(4B),\qquad L=\floor{r/1024}.
+\]
+\begin{theorem}\label{t:main}
+There are absolute constants $K,r_0$ such that for $n\ge1$,
+$r\ge r_0$ and $s\ge K C(n,r)$ the following holds. For every
+$f:\bits^n\to\bits$, any sum-of-squares refutation of
+$\mathrm{Circuit}_s(f)$ has size at least $2^{L/32}$.
+The same bound holds if correctness is required only on a
+specified subset of the rows.
+\end{theorem}
+
+For fixed $k>1$ and $s=\ceil{n^k}$ the bound is
+\[
+ \exp\left(\Omega_k\left(
+ \frac{n^{k-1}}{(\log n)^2\log\log n}\right)\right).
+\]
+For $0<\epsilon<1$ and $s\ge n^{a(\epsilon)}$ with
+$a(\epsilon)$ sufficiently large it is
+$\exp(\Omega_\epsilon(s^{1-\epsilon}))$ as $s$ grows.
+For both estimates take $r$ to be a sufficiently small constant
+times $s/(n(\log s)^2\log\log s)$, rounded down.
+For the second, take $1/a(\epsilon)<\epsilon/2$ and absorb
+the logarithms into $s^{\epsilon/2}$.
+
+The theorem bounds the cost of a refutation \emph{if one exists}.
+For a table computed within the budget no refutation exists.
+On the other hand, for any fixed polynomial budget and large
+$n$, at most $2^{O(s\log(n+s))}$ tables can be realized.
+Every unsatisfiable finite Boolean system has a refutation
+on the cube. At each vertex choose a violated equation and
+assign its multiplier the negative reciprocal of its value,
+setting the others to zero. Expand the resulting functions in
+the basis of point indicators. This proves existence without
+promising a small representation. The theorem does not identify
+an explicit function of large circuit complexity.
+
+\lead{Strategy.}
+We retain the reduction to expanding parity constraints
+from~\cite{AR}. The change is in the circuit used for the
+restriction. Each row chooses which of two parity computations
+is relevant. The inactive copy is filled with random inputs
+so that \emph{both} signs of every intermediate literal can
+be killed. A second restriction handles products that look
+directly at the underlying memory. Together the two choices
+control all products in the proposed proof without a union
+bound over all the tableau variables.
+
+\lead{Formal verification.}
+The accompanying Lean proofs include the near-exponential bound
+for sufficiently large polynomial budgets. For that conclusion,
+elementary polynomial multiplication suffices. The sharper
+budget in Theorem~\ref{t:main} and the estimate for each fixed
+$k>1$ use an explicit fast binary polynomial multiplication
+hypothesis~\cite{CK}. The supplement also verifies the algebraic
+identities and reduction in Theorem~\ref{t:check}. The running
+time and bit lengths are analyzed in Section~\ref{sec:check}.
+
+\section{The proof system and the circuit equations}\label{sec:encoding}
+
+Work in the real algebra of functions on the Boolean cube of all
+variables. A complementary literal $\bar z$ has value $1-z$,
+and $z^2=z$. A refutation of equations $p_i=0$ is an identity
+\begin{equation}\label{e:sos}
+                -1=\sum_i a_i p_i+\sum_j b_j^2.
+\end{equation}
+Size counts the sum of the monomial counts of the $a_i$ and
+$b_j$ in their given representations, allowing products of either
+polarity of any variable~\cite[Definition 2.7]{AR}.
+We grant identities on the cube for free. A formal identity
+with the Boolean and complement axioms restricts to one of
+this kind. Our lower bound therefore applies to that
+formulation as well.
+
+\subsection{What is exposed to a proof}
+
+We specify the variables because a change of encoding can change
+the number of monomials. We use Austrin and Risse's polynomial
+system~\cite[Section 2.3, equations (1)--(13)]{AR}.
+Gates $1,\ldots,s$ are in topological order and gate $s$ is
+the output. We describe the equations using their vanishing
+polynomials. A one-hot choice means Boolean indicators whose sum
+is one. The following description uses one tuple of structural
+variables shared across every input row.
+
+\begin{itemize}
+\item Each gate selects one of AND, OR and NOT. Each of its two
+incoming ports selects constant, input or earlier gate. There is
+a constant-value bit per port and a one-hot choice of an input
+index and, where available, of a predecessor gate. For each index choice
+also impose zero products of distinct indicators within the
+choice. Unused indices obey the same selection equations.
+At gate one we explicitly set the earlier-gate flag to zero on
+both ports. This enforces the convention stated immediately
+before equations (3) and (4) of~\cite{AR}.
+Without it a predecessor implication with an empty index set
+would impose no constraint on that incoming value.
+\item For each required input $x$ there are separate bits for
+both incoming values and the outgoing value at each gate.
+For an incoming bit $u$ with source flags $c,i,g$, constant
+bit $b$, input selectors $I_j$ and gate selectors $G_h$, use
+\[
+ c(u-b)=0,\qquad iI_j(u-x_j)=0,\qquad
+ gG_h(u-o_h)=0,
+\]
+where $o_h$ is the output on this same row of a predecessor
+$h$. The indexed equations run over all available sources.
+\item For input bits $u,v$, output $o$ and the three operation
+flags, multiply each discrepancy
+\[
+        o-uv,\qquad o-(u+v-uv),\qquad o-(1-u)
+\]
+by its corresponding flag and set it to zero. Require the
+last output on row $x$ to equal $f(x)$.
+\end{itemize}
+
+Induction on the gate number identifies satisfying assignments
+with legal circuits and their evaluations, up to unused choices.
+All equations have degree at most three. In particular a long
+selector sum has low degree. The first-gate convention prevents
+a spurious solution obtained by putting an arbitrary row-dependent
+bit on a port without a predecessor.
+
+\subsection{A common positive functional}
+
+Throughout the proof of Theorem~\ref{t:main}, take $r\ge65536$,
+so that $L\ge64$ and a single row is a witness of size at most
+$\floor{r/2}$.
+Fix any set $\mathcal M$ of fewer than $2^{L/32}$ literal products,
+with no length bound. Define
+\[
+ V=\operatorname{span}_{\R}\{M Q:M\in\mathcal M\cup\{1\},\
+                                  \deg Q\le L\}.
+\]
+We will construct a linear functional $E$ on the Boolean function
+algebra with
+\begin{equation}\label{e:positive}
+ E(1)=1,\qquad E(v^2)\ge0,\qquad E(vp_i)=0
+                  \quad(v\in V,\ \text{all }i).
+\end{equation}
+This suffices for Theorem~\ref{t:main}. Take all the monomials
+appearing in a smaller proof for $\mathcal M$ and apply $E$
+to~\eqref{e:sos}. Positivity is required only on the stated
+space. Requiring it for every Boolean function would amount
+to a genuine probability distribution.
+
+The same functional also handles a particular form of reuse.
+From earlier equations $u_i=0$ infer $v=0$ by a Boolean identity
+\[
+                 v^2+\sum_j b_j^2=\sum_i a_i u_i
+\]
+with $v,b_j,a_i,u_i\in V$. The initial equations are in $V$
+for large $r$ and have zero squared norm by~\eqref{e:positive}.
+Cauchy--Schwarz for $(u,v)\mapsto E(uv)$ implies inductively
+that every derived equation has zero squared norm. No number
+of reuses derives $1=0$. This conclusion requires that the
+same space cover all the displayed factors, including the
+square roots. It gives no guarantee for unrestricted additions
+of extension variables.
+
+\section{Local moments for parity constraints}\label{sec:moments}
+
+We give the positivity argument to keep track of the degrees
+required after restriction. It uses the parity method of
+Grigoriev~\cite{Grig} in the expanding setting of~\cite{AR}.
+
+For Boolean variables $y$ write $\chi_A=\prod_{i\in A}(1-2y_i)$.
+For a collection of rows with sets $R_x$ and signs
+$\sigma_x\in\{-1,1\}$, write $R(J)$ for the symmetric difference
+of the sets with indices in $J$ and $\sigma(J)$ for the product
+of their signs. Suppose that for an integer $d\ge1$,
+\begin{equation}\label{e:expand}
+ |R_x|\le d,\qquad |R(J)|\ge d|J|/2
+                 \quad(1\le |J|\le r).
+\end{equation}
+
+\begin{lemma}\label{l:moments}
+Put $D=4Ld$. Under~\eqref{e:expand} there is a normalized linear
+functional $\Phi$ nonnegative on squares of polynomials of degree
+at most $D$, with $\Phi((\chi_{R_x}-\sigma_x)^2)=0$ for every row.
+\end{lemma}
+\begin{proof}
+Set $\Phi(\chi_A)=\sigma(J)$ when $R(J)=A$ for some
+$|J|\le\floor{r/2}$ and set it to zero otherwise. Two witnesses
+would have symmetric difference of size at most $r$ with empty
+image, so the witness is unique. The empty witness gives
+$\Phi(1)=1$. Extend linearly on the character basis.
+
+For $|A|,|B|\le D$ join $A$ to $B$ if
+$\Phi(\chi_{A\triangle B})\ne0$. The witnessing set has size at
+most $4D/d=16L$ by~\eqref{e:expand}. Two successive witnesses
+compose by symmetric difference to a witness of size at most
+$32L\le\floor{r/2}$, and their signs multiply. This gives an
+equivalence relation. In each class fix one base set. The matrix
+of moments within the class is the outer product of the signs
+relating its members to the base set. Entries between classes
+are zero. This proves positivity because the characters of
+weight at most $D$ span the polynomials of degree at most $D$
+on the cube. Finally $\chi_{R_x}^2=1$ and the single row is
+its own witness, which gives the asserted zero squared norm.
+\end{proof}
+
+It now suffices to substitute functions of live Boolean variables
+for the tableau variables so that every element of $V$ has degree
+at most $D$ after substitution and each equation becomes zero or
+a scalar multiple of $\chi_{R_x}-\sigma_x$. Composing $\Phi$ with
+this substitution gives~\eqref{e:positive} by Cauchy--Schwarz.
+
+\section{A circuit with two parity computations}\label{sec:template}
+
+Fix $\mathcal M$ before making any random choices. The template
+below is a circuit that a purported refutation must exclude.
+The gate positions are fixed independently of its random
+constants. We never simplify the circuit after setting them.
+This matters because a monomial can name a particular wire at a
+particular gate.
+
+\subsection{Addresses and gate count}
+
+Let $d=16(n+1)$ and let $m$ be the smallest power of two at least
+$64r$. There are $dm$ independent Boolean variables $y_{j,i}$,
+where $1\le j\le d$ and $0\le i<m$. Install each as the value of
+a constant port of a gate $y_{j,i}\land1$. All other structural
+choices will be fixed. For each input $x$ compute the tuple
+\[
+   h_1(x),\ldots,h_d(x),\ t(x),\ w_1(x),\ldots,w_d(x).
+\]
+The $h_j$ are addresses in $\{0,\ldots,m-1\}$ and the remaining
+entries are bits. We want uniform independent entries within a
+row and independent tuples on any at most $r$ distinct rows.
+
+Take $b=\max\{n,d\log m+d+1\}$ and embed $\bits^n$ in
+$\mathbb F_{2^b}$ by padding its coordinate vector with zeros.
+Evaluate a polynomial of degree less than $r$ with independent
+uniform field coefficients, as in~\cite[Construction~3.32 and
+Proposition~3.33]{Vadhan}. The Vandermonde matrix has full
+row rank on any at most $r$ distinct arguments. Disjoint output
+coordinates therefore give the required tuples. Evaluate by
+Horner's rule with the same gate positions for all coefficients.
+
+A field multiplication uses $O(b\log(2b)\log\log(4b))$ Boolean
+gates. Use polynomial multiplication over $\F$ by the
+straight-line bound of Cantor and Kaltofen~\cite{CK}, followed
+by reduction modulo a fixed monic irreducible polynomial of degree
+$b$. For the reduction, reverse the dividend at degree $2b-1$
+and the divisor at degree $b$. Modulo $z^b$ their quotient
+is the quotient polynomial reversed at degree $b-1$, since the
+reversed remainder is divisible by $z^b$. Multiply by the
+precomputed inverse of the reversed divisor modulo $z^b$, reverse
+back and subtract the product with the divisor. These operations
+use a constant number of polynomial multiplications and linear
+additional work. Gates over $\F$ have constant-size Boolean
+implementations. The field representation can be chosen
+nonuniformly.
+
+\subsection{Which intermediate values a literal can see}
+
+Use a binary multiplexer tree to select $a_j=y_{j,h_j(x)}$
+for each $j$. Each switch is
+$(c\land u)\lor(\neg c\land v)$ with control determined by
+the address. For $e\in\{0,1\}$ put $c_e=[t(x)=e]$ and form
+\[
+ z_{e,j}=(c_e\land a_j)\lor(\neg c_e\land w_j(x)),\qquad
+ P_e=\bigoplus_{j=1}^d z_{e,j}.
+\]
+Use a tree with each leaf once per parity, implementing XOR
+by $(u\lor v)\land\neg(u\land v)$. The final output is
+\[
+                 (c_0\land P_0)\lor(c_1\land P_1).
+\]
+It equals $\bigoplus_j a_j$. The memory, lookups and parity
+gates cost $O(dm)$. Since $b=O(n\log(2r))$, the total number
+of gates is at most $K C(n,r)$ for an absolute $K$.
+Insert unused legal gates before the output to reach budget $s$.
+
+Set all evaluation bits to their honest wire functions, with
+the following exceptions. Give the last two AND outputs the
+values $c_e f(x)$, propagate them to the final OR inputs, and
+give that OR output the value $f(x)$. Keep the inputs to the
+last two AND gates honest. Respect all complementary variables.
+The link equations still hold and the final OR is consistent.
+Only the active final AND can have a nonzero discrepancy, equal
+up to sign to
+\begin{equation}\label{e:res}
+                   f(x)-\bigoplus_j a_j .
+\end{equation}
+Thus all the errors are parity errors. For moments to apply,
+we also need low degree for each product in $\mathcal M$.
+
+\section{One substitution for the entire proof}
+
+Independently of the address and control circuit, freeze each
+slot $y_{j,i}$ with probability $1/64$, assigning it a uniform
+bit when frozen. The rest are live. For row $x$ let $R_x$
+be its live selected slots. Absorb the frozen contributions
+and target bit into $\sigma_x$, so~\eqref{e:res} is a signed
+half of $\chi_{R_x}-\sigma_x$.
+
+\begin{lemma}\label{l:expansion}
+With probability greater than $7/8$ the live sets
+satisfy~\eqref{e:expand}.
+\end{lemma}
+\begin{proof}
+For a fixed set of $u\le r$ rows, expose the $du$ addresses
+successively, revealing the freeze status on first use.
+An occurrence is bad if it repeats a slot in its section or
+if it is new and frozen. Conditional on the past the probability
+is at most $u/m+1/64\le1/32$. For any prescribed $du/4$ positions
+the probability that all are bad is at most $32^{-du/4}$.
+Summing over position sets gives at most
+$2^{du}32^{-du/4}=2^{-du/4}$.
+A good occurrence increases the live symmetric difference by one.
+A bad one decreases it by at most one. Fewer than $du/4$ bad
+positions suffice. There are at most $2^{nu}$ choices of the
+rows. Summing gives at most $\sum_{u=1}^r2^{(n-d/4)u}<1/8$.
+\end{proof}
+
+\begin{lemma}\label{l:products}
+Except with probability at most
+\[
+        |\mathcal M|\left((7/8)^L+(127/128)^{8L}\right),
+\]
+each member of $\mathcal M$ vanishes or depends on fewer
+than $Ld+8L$ live variables.
+\end{lemma}
+\begin{proof}
+Classify each position before drawing the coefficients.
+An input port carrying a signal is classified with that signal.
+Complementary variables have the same classification.
+
+\begin{enumerate}
+\item Fixed selectors, address and dummy generation, controls,
+and the three substituted final outputs with their downstream
+copies are constant as functions of the live variables.
+\item A slot, a memory gate, an intermediate of a lookup or the
+term $c_e\land a_j$ depends on at most one slot once the random
+coefficients are fixed. Each AND in a lookup switch either
+vanishes or passes its input, and its OR passes just one child.
+The other term $\neg c_e\land w_j(x)$ is constant on a fixed row.
+\item What remains is the OR forming each $z_{e,j}$ and the
+gates within that parity tree through $P_e$. On a row where
+copy $e$ is inactive, its leaves are independent fair dummy
+bits. Each XOR combines independent fair inputs because the
+subtrees have disjoint leaves. Its OR, AND, negated AND and
+final output each take either prescribed value with probability
+at least $1/4$. Inactivity has probability $1/2$. Thus either
+polarity of a literal at such a position becomes identically
+zero with probability at least $1/8$.
+\end{enumerate}
+
+For a product using the third class on at least $L$ distinct
+rows, select one such literal on each of $L$ of them before
+sampling. The tuples on just those rows are independent.
+The probability of missing every selected opportunity to kill
+the product is at most $(7/8)^L$.
+
+Separately, condition on the random coefficients. If a product
+uses at least $8L$ distinct nonconstant slots in the second
+class before freezing, choose one literal on each of $8L$
+distinct slots. Each is a slot or its complement. Independent
+freezing misses all opportunities with probability
+$(127/128)^{8L}$. Neither calculation is conditioned on the
+expansion event or on the success of the other calculation.
+
+Take a union bound over the products. Each surviving product
+has fewer than $L$ rows of the third class, each using at most
+$d$ slots, and fewer than $8L$ other slots.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{t:main}]
+The combined failure probability is bounded by
+\[
+          1/8+2^{L/32}\left((7/8)^L+(127/128)^{8L}\right)<1
+\]
+for sufficiently large $r$. Fix a simultaneous good choice.
+A surviving product has degree at most $Ld+8L$ on the cube.
+Each individual variable has substituted degree at most $d$,
+so an additional degree-$L$ factor costs at most $Ld$ in
+degree. Hence every element of $V$ has degree at most $4Ld$
+after substitution. Lemma~\ref{l:moments} now gives
+\eqref{e:positive}, as required.
+\end{proof}
+
+The order of choices is important. The circuit may depend on
+the collection of products, including those that inspect its
+evaluation wires. An estimate valid only for a random collection of
+products would leave open what a proof designer could achieve
+by choosing those products deliberately. A related distinction in information
+access is between a summary fixed before a report and a summary
+chosen with the report in hand~\cite{Access}. The probability
+bound above follows directly from the two restrictions.
+
+\section{When writing a certificate is easier than checking it}
+\label{sec:check}
+
+The size measure in Theorem~\ref{t:main} charges an expanded list
+of literal products. What happens if a factor may itself be
+an affine form? A short expression could then conceal much of
+the work of verifying the identity. The following comparison
+makes this precise. It concerns the verification problem for
+supplied identities, with the equations also supplied as input.
+
+Let $\mathcal D_j$ consist of explicit sums of products of
+rational affine forms, each form depending on at most $j$
+Boolean variables. Repeated factors, overlaps and rational
+coefficients are allowed. All coefficients are written in binary.
+The equations $p_i=0$ are given as explicit sparse polynomials.
+
+\begin{theorem}\label{t:check}
+Given the equations and the multipliers and square roots
+in~\eqref{e:sos}, deciding whether the identity holds on the
+Boolean cube takes deterministic polynomial time in $\mathcal D_1$.
+It is coNP-complete in $\mathcal D_2$, even without squares and
+with nonnegative quadratic penalties as equations.
+\end{theorem}
+
+\begin{proof}
+In the unary case distribute each square over pairs of terms
+and each multiplier over the monomials of its equation. Including
+the constant, the residual is a polynomial-length sum of the form
+$R(x)=\sum_t c_t\prod_i f_{ti}(x_i)$, with an explicit pair of
+values for each unary function. Only variables occurring in the
+description need to be included. Compute
+\[
+ \sum_x R(x)^2
+   =\sum_{t,u} c_t c_u \prod_i
+      \big(f_{ti}(0)f_{ui}(0)+f_{ti}(1)f_{ui}(1)\big).
+\]
+For a description of length $N$, distribution gives $O(N^2)$
+terms. A unary table entry multiplies at most $O(N)$ values,
+each a sum of at most two input rationals. Its bit length is
+polynomial in $N$. Powers of a Boolean variable in a sparse
+equation reduce to the variable for every positive exponent.
+Each summand on the right multiplies at most $N$ local inner
+products. Numerator and denominator lengths add under each
+multiplication, and even the product of the denominators of all
+summands has polynomial bit length. The sum vanishes exactly
+when every residual vanishes.
+
+In the two-variable case an assignment with nonzero residual
+certifies failure in polynomial time. We reduce circuit
+unsatisfiability to validity. For an AND gate with inputs $a,b$
+and output $c$, use Rosenberg's quadratic penalty
+as given in~\cite[equation~(12)]{Ishikawa},
+\[
+            ab-2ac-2bc+3c .
+\]
+For $c=0$ it equals $ab$. For $c=1$ it takes the values $3,1,0$
+as $a+b$ increases. Thus it is nonnegative and vanishes exactly
+at a consistent gate. Complement all three bits for OR. Use
+squared linear discrepancies for NOT and for fixing the final
+answer to one. Quadratic encodings of Boolean constraints are
+standard, see for instance~\cite{Lucas}. Let $Q$ be the sum of
+these penalties. It is integer-valued in $[0,B_0]$ for some
+positive integer $B_0$ linear in the circuit description length.
+
+Interpolate a univariate polynomial $J$ of degree at most $B_0$
+satisfying
+\[
+            J(1)=0,\qquad J(2^t)=-1/t\quad(1\le t\le B_0).
+\]
+Each node has $O(B_0)$ bits. The Lagrange formula uses products
+of at most $B_0$ differences per denominator together with $t$.
+Taking the product of these denominators as a common denominator
+still gives polynomial bit length. We claim that
+$A(x)=J(2^{Q(x)})$ can be written in $\mathcal D_2$ in polynomial
+time.
+
+Indeed write each power $2^{jQ(x)}$ as a product over the
+constant, unary and quadratic monomials of $Q$ after Boolean
+reduction. All coefficients of $Q$ are integers of magnitude
+$O(B_0)$. Each quadratic contribution is $c^{ab}$ for a
+positive rational $c$ with polynomial bit length. To realize
+it with affine factors put $u=1-a$, $v=1-b$, $q=1/c$.
+On the four vertices,
+\[
+ c^{ab}
+   = c\,\frac{1+(q-1)u+v}{1+v}\,
+              \frac{1+qu+(q-1)v}{1+qu}.
+\]
+When $u=v=0$ both ratios are one, and at each other vertex
+their product is $q$. Each reciprocal in this display is a
+unary table and hence an affine function on a bit. This proves
+the claim by expanding only the $B_0+1$ coefficients of $J$.
+
+Give each equation the same multiplier $A$. The sum of the
+products of equations and multipliers is $AQ$, which vanishes
+when $Q=0$ and equals $-1$ everywhere else. This is a valid
+identity precisely when the circuit has no accepting input.
+The whole list, including a separate copy of $A$ for every
+equation, has polynomial length and can be produced without
+knowing which case holds.
+\end{proof}
+
+This comparison changes the permitted factors and, in the hardness
+example, uses a particular quadratic encoding. It does not
+supply short literal proofs for the circuit equations of
+Section~\ref{sec:encoding}. The construction always outputs a
+short candidate. Establishing that it is an identity on the
+entire cube is the coNP-complete task. The result does not
+give an unconditional time lower bound for verification.
+
+\section{Uniform competitors and further questions}
+
+\lead{One description across lengths.}
+A separate circuit for every input length is a poor model for
+a question about one algorithm. For example, the original
+motivation from integer factorization concerns a single
+procedure on fresh inputs. To see what must change, fix a total
+Boolean task $g$ and consider a finite class of deterministic
+programs of description length at most $s$, each stopped after
+$(|x|+2)^k$ steps on input $x$ and given a fixed default output
+on timeout. Use a conventional machine encoding for which the
+union over $s,k$ computes exactly $\mathsf P$.
+
+Let $\mathcal P_{s,k}$ denote this class of clocked programs.
+Then
+\[
+ g\notin\mathsf P
+ \ \Longleftrightarrow\
+ \forall s,k\ge1\ \exists\,X\text{ finite}\ %
+ \forall P\in\mathcal P_{s,k}\ \exists x\in X:\ P(x)\ne g(x).
+\]
+For the forward direction pick one counterexample per program.
+The reverse direction follows by considering the budget of a
+correct program. The test equations must use the \emph{same}
+description on every input, even if test lengths differ. For a
+search problem one would also have to specify how a correct
+answer is recognized or encoded.
+
+\lead{Existence, size and reuse.}
+A proof-size bound valid for every choice of tests leaves open
+the existence of a test set excluding every competitor at a
+given budget. For long runs of a single program, how does the best
+size bound depend on the number of exposed intermediate states? Which restrictions on the representation of derived
+polynomials still allow efficient identity checking when earlier
+lines can be reused? The two questions concern different costs.
+Neither Theorem~\ref{t:main} nor Theorem~\ref{t:check} establishes
+hardness of factoring or a separation between complexity classes.
+
+\section*{Statement on AI use}
+The author supplied the main mathematical ideas. AI assisted with
+proofs, literature review, writing, computational checks and Lean formalization.
+
+\clearpage
+\small
+\begin{thebibliography}{10}
+\raggedright
+\bibitem{AR}
+P.~Austrin and K.~Risse.
+Sum-of-squares lower bounds for the minimum circuit size problem.
+\emph{38th Computational Complexity Conference}, LIPIcs
+\textbf{264} (2023), article 31.
+\doi{10.4230/LIPIcs.CCC.2023.31}.
+Theorem and equation numbers refer to \arxiv{2311.12994v1}.
+\bibitem{GGRT}
+M.~Garl\'ik, S.~Gryaznov, H.~Ren and I.~Tzameret.
+The weak rank principle: lower bounds and applications.
+\arxiv{2608.08760v1} (2026).
+\bibitem{KY}
+D.~Kunisky and X.~Yu.
+The sum-of-squares complexity of linear-algebraic principles.
+\arxiv{2611.05250v1} (2026).
+\bibitem{CK}
+D.~G.~Cantor and E.~Kaltofen.
+On fast multiplication of polynomials over arbitrary algebras.
+\emph{Acta Informatica} \textbf{28} (1991), 693--701.
+\doi{10.1007/BF01178683}.
+\bibitem{Grig}
+D.~Grigoriev. Linear lower bound on degrees of Positivstellensatz
+calculus proofs for the parity.
+\emph{Theoretical Computer Science} \textbf{259} (2001), 613--622.
+\doi{10.1016/S0304-3975(00)00157-2}.
+\bibitem{Vadhan}
+S.~P.~Vadhan. Pseudorandomness.
+\emph{Foundations and Trends in Theoretical Computer Science}
+\textbf{7} (2012), 1--336. \doi{10.1561/0400000010}.
+\bibitem{Ishikawa}
+H.~Ishikawa. Higher-order clique reduction in binary graph cut.
+\emph{IEEE Conference on Computer Vision and Pattern Recognition}
+(2009), 2993--3000. \doi{10.1109/CVPR.2009.5206689}.
+\bibitem{Lucas}
+A.~Lucas. Ising formulations of many NP problems.
+\emph{Frontiers in Physics} \textbf{2} (2014), article 5.
+\doi{10.3389/fphy.2014.00005}.
+\bibitem{Access}
+J.~Ren. \emph{Adaptive Identification with Restricted Binary Questions}.
+Unpublished manuscript, 2026.
+\bibitem{Replay}
+J.~Ren. \emph{Memory Bounds for Certifying Work under Free Reuse}.
+Unpublished manuscript, 2026.
+\end{thebibliography}
+\end{document}
